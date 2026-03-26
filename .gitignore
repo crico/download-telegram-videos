@@ -2,4 +2,6 @@
 *.session
 __pycache__/
 downloads/
+logs/
 venv/
+session.session-journal
