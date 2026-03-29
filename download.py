@@ -7,13 +7,14 @@ from datetime import datetime
 
 from dotenv import load_dotenv
 from telethon import TelegramClient
-from telethon.tl.types import MessageMediaDocument
+from telethon.tl.types import MessageMediaDocument, PeerChannel
 
 load_dotenv()
 
 API_ID = int(os.environ["TELEGRAM_API_ID"])
 API_HASH = os.environ["TELEGRAM_API_HASH"]
-CHANNEL = os.environ["TELEGRAM_CHANNEL"]
+CHANNEL = os.environ.get("TELEGRAM_CHANNEL")
+CHANNEL_ID = os.environ.get("TELEGRAM_CHANNEL_ID")
 DOWNLOAD_DIR = Path("downloads")
 LOG_DIR = Path("logs")
 
@@ -35,12 +36,19 @@ console_handler.setFormatter(logging.Formatter("%(message)s"))
 logger.addHandler(console_handler)
 
 
+VIDEO_EXTENSIONS = {".mp4", ".avi", ".mkv", ".mov", ".wmv", ".flv", ".webm"}
+
+
 def is_video(message):
     if not message.media:
         return False
     if isinstance(message.media, MessageMediaDocument):
         for attr in message.media.document.attributes:
             if hasattr(attr, "duration"):
+                return True
+        # Check filename extension for videos uploaded as generic documents
+        if message.file and message.file.name:
+            if Path(message.file.name).suffix.lower() in VIDEO_EXTENSIONS:
                 return True
     return message.video is not None
 
@@ -79,7 +87,12 @@ async def main():
     client = TelegramClient("session", API_ID, API_HASH)
     await client.start()
 
-    channel = await client.get_entity(CHANNEL)
+    if CHANNEL_ID:
+        channel = await client.get_entity(PeerChannel(int(CHANNEL_ID)))
+    elif CHANNEL:
+        channel = await client.get_entity(CHANNEL)
+    else:
+        raise ValueError("Set TELEGRAM_CHANNEL or TELEGRAM_CHANNEL_ID in .env")
     logger.info(f"Channel: {channel.title}")
     logger.info(f"Log file: {log_filename}")
 
