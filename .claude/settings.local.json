@@ -3,7 +3,7 @@
     "allow": [
       "Bash(git init:*)",
       "Bash(gh auth:*)",
-      "Bash(grep 'filename=video_' /Users/carlosrico/Documents/GitHub/Personal/download-telegram-videos/logs/*.log)",
+      "Bash(grep 'filename=video_' /my-path/download-telegram-videos/logs/*.log)",
       "Bash(grep:*)"
     ]
   }
